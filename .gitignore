@@ -1,0 +1,10 @@
+﻿.vs/
+bin/
+obj/
+*.user
+*.suo
+*.log
+*.db
+*.cache
+node_modules/
+wwwroot/lib/
