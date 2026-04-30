@@ -124,6 +124,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="17.10.cpp" />
+    <ClCompile Include="condition_variable_custom.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="condition_variable_custom.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

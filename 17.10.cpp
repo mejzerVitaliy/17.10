@@ -1,20 +1,42 @@
-﻿// 17.10.cpp : Этот файл содержит функцию "main". Здесь начинается и заканчивается выполнение программы.
-//
+﻿#include <iostream>
+#include <thread>
+#include <mutex>
+#include <vector>
+#include "condition_variable_custom.h"
 
-#include <iostream>
+MyConditionVariable custom_cv;
+std::mutex sync_mtx;
+bool task_ready = false;
 
-int main()
-{
-    std::cout << "Hello World!\n";
+void thread_procedure(int thread_num) {
+    std::unique_lock<std::mutex> lock(sync_mtx);
+
+    std::cout << "Thread [" << thread_num << "] is now in waiting state..." << std::endl;
+
+    custom_cv.wait(lock, [] { return task_ready; });
+
+    std::cout << "Thread [" << thread_num << "] has been resumed!" << std::endl;
 }
 
-// Запуск программы: CTRL+F5 или меню "Отладка" > "Запуск без отладки"
-// Отладка программы: F5 или меню "Отладка" > "Запустить отладку"
+int main() {
+    std::thread background_worker(thread_procedure, 1);
 
-// Советы по началу работы 
-//   1. В окне обозревателя решений можно добавлять файлы и управлять ими.
-//   2. В окне Team Explorer можно подключиться к системе управления версиями.
-//   3. В окне "Выходные данные" можно просматривать выходные данные сборки и другие сообщения.
-//   4. В окне "Список ошибок" можно просматривать ошибки.
-//   5. Последовательно выберите пункты меню "Проект" > "Добавить новый элемент", чтобы создать файлы кода, или "Проект" > "Добавить существующий элемент", чтобы добавить в проект существующие файлы кода.
-//   6. Чтобы снова открыть этот проект позже, выберите пункты меню "Файл" > "Открыть" > "Проект" и выберите SLN-файл.
+    // Simulate process delay
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+
+    {
+        std::lock_guard<std::mutex> lock(sync_mtx);
+        task_ready = true;
+        std::cout << "Main: Setting flag and notifying..." << std::endl;
+    }
+
+    custom_cv.notify_one();
+
+    if (background_worker.joinable()) {
+        background_worker.join();
+    }
+
+    std::cout << "Main: Execution completed." << std::endl;
+
+    return 0;
+}
